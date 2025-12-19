@@ -1,22 +1,59 @@
 <script setup>
-import { ref } from "vue";
+import { ref, onMounted } from "vue";
 
 const userName = "Blend 285";
 const commentText = ref("");
 const comments = ref([]);
 
-const addComment = () => {
-  if (commentText.value.trim() === "") return;
-
-  comments.value.push({
-    user: userName,
-    text: commentText.value,
-    time: new Date().toLocaleString()
-  });
-
-  commentText.value = "";
+const loadComments = async () => {
+  try {
+    const res = await fetch("http://localhost:5152/api/comment");
+    comments.value = await res.json();
+  } catch (error) {
+    console.error("Error loading comments:", error);
+  }
 };
+
+const addComment = async () => {
+  if (!commentText.value.trim()) return;
+
+  const payload = {
+    userName: userName,
+    message: commentText.value
+  };
+
+  try {
+    const res = await fetch("http://localhost:5152/api/comment", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+
+    console.log("Response status:", res.status);
+    
+    if (!res.ok) {
+      const errorText = await res.text();
+      console.error("Error response:", errorText);
+      alert(`เกิดข้อผิดพลาด: ${res.status} - ${errorText}`);
+      return;
+    }
+    const responseText = await res.text();
+    console.log("Response text:", responseText);
+    
+    const data = JSON.parse(responseText);
+    console.log("Parsed data:", data);
+    
+    comments.value.push(data);
+    commentText.value = "";
+  } catch (error) {
+    console.error("Error adding comment:", error);
+    alert("ไม่สามารถส่งความคิดเห็นได้: " + error.message);
+  }
+};
+
+onMounted(loadComments);
 </script>
+
 <template>
   <div class="container">
     <h2 class="header">IT 08-1</h2>
@@ -40,6 +77,7 @@ const addComment = () => {
         @keyup.enter="addComment"
         class="comment-input"
       />
+      <button @click="addComment" class="submit-btn">ส่ง</button>
     </div>
 
     <div class="comments-section">
@@ -48,35 +86,18 @@ const addComment = () => {
         v-for="(c, i) in comments" 
         :key="i"
       >
-        <div class="comment-user">{{ c.user }}</div>
-        <div class="comment-text">{{ c.text }}</div>
+
+        <div class="comment-user">{{ c.userName }}</div>
+        <div class="comment-text">{{ c.message }}</div>
+        <div class="comment-date">{{ new Date(c.createdAt).toLocaleString('th-TH') }}</div>
+      </div>
+
+      <div v-if="comments.length === 0" class="no-comments">
+        ยังไม่มีความคิดเห็น
       </div>
     </div>
   </div>
 </template>
-
-<script>
-export default {
-  name: 'IT08Post',
-  data() {
-    return {
-      commentText: '',
-      comments: []
-    }
-  },
-  methods: {
-    addComment() {
-      if (this.commentText.trim()) {
-        this.comments.push({
-          user: 'User',
-          text: this.commentText
-        })
-        this.commentText = ''
-      }
-    }
-  }
-}
-</script>
 
 <style scoped>
 .container {
@@ -122,10 +143,12 @@ export default {
 
 .comment-input-section {
   margin-bottom: 20px;
+  display: flex;
+  gap: 10px;
 }
 
 .comment-input {
-  width: 100%;
+  flex: 1;
   padding: 12px 16px;
   font-size: 14px;
   border: 1px solid #ddd;
@@ -138,6 +161,26 @@ export default {
 .comment-input:focus {
   border-color: #4CAF50;
   box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.1);
+}
+
+.submit-btn {
+  padding: 10px 30px;
+  background: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+  white-space: nowrap;
+}
+
+.submit-btn:hover {
+  background: #45a049;
+}
+
+.submit-btn:active {
+  transform: scale(0.98);
 }
 
 .comments-section {
@@ -169,6 +212,20 @@ export default {
   color: #555;
   font-size: 14px;
   line-height: 1.5;
+  margin-bottom: 4px;
+}
+
+.comment-date {
+  font-size: 11px;
+  color: #999;
+  font-style: italic;
+}
+
+.no-comments {
+  text-align: center;
+  color: #999;
+  padding: 40px 20px;
+  font-style: italic;
 }
 
 @media (max-width: 768px) {
@@ -183,6 +240,14 @@ export default {
   .post-caption {
     padding: 12px;
     font-size: 14px;
+  }
+
+  .comment-input-section {
+    flex-direction: column;
+  }
+
+  .submit-btn {
+    width: 100%;
   }
 }
 </style>
