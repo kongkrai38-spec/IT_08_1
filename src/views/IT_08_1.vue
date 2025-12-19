@@ -1,0 +1,188 @@
+<script setup>
+import { ref } from "vue";
+
+const userName = "Blend 285";
+const commentText = ref("");
+const comments = ref([]);
+
+const addComment = () => {
+  if (commentText.value.trim() === "") return;
+
+  comments.value.push({
+    user: userName,
+    text: commentText.value,
+    time: new Date().toLocaleString()
+  });
+
+  commentText.value = "";
+};
+</script>
+<template>
+  <div class="container">
+    <h2 class="header">IT 08-1</h2>
+
+    <div class="post">
+      <img 
+        src="../assets/13937.jpg" 
+        alt="Post image"
+        class="post-image"
+      />
+      <p class="post-caption">
+        <b>Change can</b>
+      </p>
+    </div>
+
+    <div class="comment-input-section">
+      <input
+        type="text"
+        placeholder="แสดงความคิดเห็น..."
+        v-model="commentText"
+        @keyup.enter="addComment"
+        class="comment-input"
+      />
+    </div>
+
+    <div class="comments-section">
+      <div 
+        class="comment" 
+        v-for="(c, i) in comments" 
+        :key="i"
+      >
+        <div class="comment-user">{{ c.user }}</div>
+        <div class="comment-text">{{ c.text }}</div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script>
+export default {
+  name: 'IT08Post',
+  data() {
+    return {
+      commentText: '',
+      comments: []
+    }
+  },
+  methods: {
+    addComment() {
+      if (this.commentText.trim()) {
+        this.comments.push({
+          user: 'User',
+          text: this.commentText
+        })
+        this.commentText = ''
+      }
+    }
+  }
+}
+</script>
+
+<style scoped>
+.container {
+  max-width: 600px;
+  margin: 0 auto;
+  padding: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.header {
+  color: #333;
+  font-size: 24px;
+  margin-bottom: 20px;
+  padding-bottom: 10px;
+  border-bottom: 2px solid #e0e0e0;
+}
+
+.post {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.post-image {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.post-caption {
+  padding: 15px;
+  margin: 0;
+  font-size: 16px;
+  color: #333;
+}
+
+.post-caption b {
+  font-weight: 600;
+}
+
+.comment-input-section {
+  margin-bottom: 20px;
+}
+
+.comment-input {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 14px;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  outline: none;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+
+.comment-input:focus {
+  border-color: #4CAF50;
+  box-shadow: 0 0 0 2px rgba(76, 175, 80, 0.1);
+}
+
+.comments-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.comment {
+  background: #f5f5f5;
+  padding: 12px 16px;
+  border-radius: 8px;
+  border-left: 3px solid #4CAF50;
+  transition: background 0.2s ease;
+}
+
+.comment:hover {
+  background: #eeeeee;
+}
+
+.comment-user {
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+
+.comment-text {
+  color: #555;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 15px;
+  }
+
+  .header {
+    font-size: 20px;
+  }
+
+  .post-caption {
+    padding: 12px;
+    font-size: 14px;
+  }
+}
+</style>
